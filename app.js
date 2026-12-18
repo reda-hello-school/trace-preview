@@ -1083,10 +1083,15 @@ function traceSetup(idx){
     if(totalLen > 0){
       var stepLen = Math.max(0.004, (size * 0.085) / size);
       var cnt = Math.max(12, Math.round(totalLen / stepLen));
+      var ring = [];
       for(var qi = 0; qi < cnt; qi++){
         var pt = pth.getPointAtLength(totalLen * qi / cnt);
-        tdots.push({x: pt.x * size, y: pt.y * size, hit: false});
+        ring.push({x: pt.x * size, y: pt.y * size, hit: false});
       }
+      /* Arabic starts on the right: the first dot must be the rightmost one */
+      var rk = 0;
+      for(var ri = 1; ri < ring.length; ri++) if(ring[ri].x > ring[rk].x) rk = ri;
+      for(var qi2 = 0; qi2 < ring.length; qi2++) tdots.push(ring[(rk + qi2) % ring.length]);
       rawPath = null; outl = null;
     }
   }
@@ -1173,6 +1178,7 @@ function traceSetup(idx){
     }
   }
   TRACE = {idx: idx, card: card, cv: cv, ctx: ctx, size: size, font: font,
+           path2d: outD ? new Path2D(outD) : null,
            fillLayer: guide.fillLayer, outline: guide.outline, dots: guide.dots, pulse: 1,
            tdots: tdots, samples: samples, parts: guide.parts || [], marks: prevMarks,
            done: false, drawing: false};
@@ -1290,6 +1296,19 @@ function drawTrace(){
   var rDot = Math.max(8, size * 0.036);
   var left = 0;
   ctx.save();
+  if(TRACE.path2d){
+    /* the letter itself, drawn as a dotted outline: exactly the letterform from the font */
+    ctx.save();
+    ctx.scale(size, size);
+    ctx.lineWidth = 0.024;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.setLineDash([0.026, 0.024]);
+    ctx.strokeStyle = "rgba(150,160,178,.9)";
+    ctx.stroke(TRACE.path2d);
+    ctx.restore();
+    for(var li = 0; li < dots.length; li++) if(!dots[li].hit) left++;
+  } else
   for(var i = 0; i < dots.length; i++){
     var d = dots[i];
     ctx.beginPath();
