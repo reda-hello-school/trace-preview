@@ -1240,6 +1240,15 @@ function traceAdd(e){
     var bdx = bs.x - x, bdy = bs.y - y, bd = bdx * bdx + bdy * bdy;
     if(bd < best) best = bd;
   }
+  /* the guide dots sit on the letter's outline, which can be further from the fill
+     samples than the ink gate allows: the outline itself is part of the letter */
+  if(TRACE.tdots && TRACE.tdots.length){
+    for(var di = 0; di < TRACE.tdots.length; di++){
+      var dt = TRACE.tdots[di];
+      var ddx2 = dt.x - x, ddy2 = dt.y - y, dd2 = ddx2 * ddx2 + ddy2 * ddy2;
+      if(dd2 < best) best = dd2;
+    }
+  }
   var limit = R * 1.45;
   if(best > limit * limit){
     /* finger outside the letter: keep drawing, but lay down no ink */
@@ -1373,9 +1382,17 @@ function traceWin(){
   var r = TRACE.cv.getBoundingClientRect();
   confettiBurst(r.left + r.width / 2, r.top + r.height / 2, 20);
   playList([card.audio[0], C.ui.bravo2]);
-  setTimeout(function(){
-    if(location.hash.indexOf("/trace") > 0) traceScreen(idx + 1);
-  }, 2600);
+  /* move on only after the praise has been heard, not on a fixed clock */
+  var waited = 0;
+  var iv = setInterval(function(){
+    waited += 200;
+    var busy = false;
+    try { busy = (qi < q.length); } catch(e) { busy = false; }
+    if(!busy || waited >= 5000){
+      clearInterval(iv);
+      if(location.hash.indexOf("/trace") > 0) traceScreen(idx + 1);
+    }
+  }, 200);
 }
 
 function traceReset(){
