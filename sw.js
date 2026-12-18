@@ -7,6 +7,7 @@ var ASSETS = [
   "./styles.css?v=2026-12-21.51",
   "./app.js?v=2026-12-21.51",
   "./letters.js?v=2026-12-21.51",
+  "./trace-outline.js?v=2026-12-21.52",
   "./trace-paths.js?v=2026-12-21.51",
   "./colour.js?v=2026-12-21.51",
   "./stage3.js?v=2026-12-21.51",
