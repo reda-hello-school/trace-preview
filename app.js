@@ -1073,7 +1073,7 @@ function traceSetup(idx){
       host = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       host.setAttribute("id", "tracePathHost");
       host.setAttribute("viewBox", "0 0 1 1");
-      host.style.cssText = "position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden";
+      host.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none";
       document.body.appendChild(host);
     }
     var pth = host.firstChild;
