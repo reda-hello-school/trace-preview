@@ -613,7 +613,15 @@ var ASSETS = [
   "./snd/rooster.mp3?v=2026-12-21.55",
   "./snd/sheep.mp3?v=2026-12-21.55",
   "./snd/squirrel.mp3?v=2026-12-21.55"
-];
+,
+  "./img/shape-circle.svg",
+  "./img/shape-diamond.svg",
+  "./img/shape-heart.svg",
+  "./img/shape-oval.svg",
+  "./img/shape-rectangle.svg",
+  "./img/shape-square.svg",
+  "./img/shape-star.svg",
+  "./img/shape-triangle.svg"];
 
 self.addEventListener("install", function(e){
   self.skipWaiting();
@@ -671,7 +679,7 @@ self.addEventListener("fetch", function(e){
     return;
   }
   e.respondWith(
-    caches.match(req).then(function(hit){
+    caches.match(req, {ignoreSearch:true}).then(function(hit){
       if(hit) return hit;
       return fetch(req).then(function(res){
         if(res && res.status === 200 && res.type === "basic"){
